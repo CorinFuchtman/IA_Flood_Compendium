@@ -48,7 +48,7 @@ ARCHIVE_DIR = CACHE_ROOT / 'sensor_data_wy2021_2025'  # local cache of the ownCl
 NOAA_EVENTS_FILE = DATA_DIR / 'noaa' / 'noaa_21-25_with_huc_08.csv'
 
 SENSOR_TABLES = {
-    'ifc_river':        (SENSOR_DIR / 'ifis_stream_sensors_huc08_with_county.csv',                    ARCHIVE_DIR / 'ifc_river_sensors'),
+    'ifc_river':        (SENSOR_DIR / 'hydroiowa_river_sensors_huc08_with_county.csv',                ARCHIVE_DIR / 'ifc_river_sensors'),
     'ifc_hydrostation': (SENSOR_DIR / 'ifis_hydrostations_huc08_with_county.csv',                      ARCHIVE_DIR / 'ifc_hydrostations'),
     'usgs':             (SENSOR_DIR / 'usgs_stream_sensors_huc08_with_foreign_id1_with_county.csv',    ARCHIVE_DIR / 'usgs_sensors'),
 }

@@ -128,7 +128,9 @@ re-downloading: `mrms_hour_cache/`, `flash_ari_hour_cache/`,
    `pipeline/ifc_community_layers.py`, `pipeline/episode_rma_extract.py`
    (needs the RMA Cause of Loss files unzipped into
    `data/support/rma_cause_of_loss/raw/` first), `pipeline/choropleth_data.py`
-2. Sensors: `pipeline/bulk_sensor_download.py` then
+2. Sensors: `pipeline/build_hydroiowa_sensor_table.py --huc8 <WBD HUC8 layer>`
+   (IFC river sensor list from HydroIowa, with NWS flood categories), then
+   `pipeline/bulk_sensor_download.py`, then
    `pipeline/enrich_sensors_with_county.py`. Per-episode extraction syncs the
    sensor archive from ownCloud and needs `OWNCLOUD_SHARE_TOKEN` set in the
    environment.

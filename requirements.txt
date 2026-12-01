@@ -3,6 +3,8 @@ pandas>=2.0
 numpy>=1.24
 requests>=2.31
 shapely>=2.0
+# HUC8 spatial join (build_hydroiowa_sensor_table)
+geopandas>=0.14
 # MRMS GRIB2 decoding (episode_precip_extract / mrms_hour_cache)
 cfgrib>=0.9.10
 eccodes>=1.6

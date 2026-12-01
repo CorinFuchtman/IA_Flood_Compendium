@@ -244,6 +244,14 @@ def build():
                         # (embedded_episode_data.b64.txt) when a marker is clicked.
                         'code': code,
                     })
+                    # NWS flood categories (water-surface elevation ft, same
+                    # units as IFC readings) from hydroiowa_river_sensors_huc08.csv;
+                    # only sent when NWS defines at least one.
+                    if sensor_type == 'ifc_river':
+                        nws = {k: float(row[f'nws_{k}_ft']) for k in ('action', 'minor', 'moderate', 'major')
+                               if pd.notna(row.get(f'nws_{k}_ft'))}
+                        if nws:
+                            points[-1]['nws'] = nws
             counts['total'] = sum(counts.values())
             n_sensors[granularity] = counts
             sensor_points[granularity] = points

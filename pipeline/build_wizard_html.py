@@ -1458,7 +1458,10 @@ function parseCsv(text) {
 // series (each series pre-sorted by time), all sharing one x/y scale so
 // different depths/sensors line up. Single-series callers just pass a
 // one-element array.
-function buildLineChartSvg(seriesArr) {
+// refLines: optional horizontal reference lines ({ v, label, color }), e.g.
+// NWS flood categories; only those inside the plotted range are drawn so the
+// readings are never squashed to fit a far-off threshold.
+function buildLineChartSvg(seriesArr, refLines = []) {
   const allPoints = seriesArr.flatMap((s) => s.points);
   if (!allPoints.length) return '<div class="sc-empty">No numeric readings in this window.</div>';
   const w = 250, h = 90, padL = 38, padR = 8, padT = 10, padB = 16;
@@ -1481,11 +1484,15 @@ function buildLineChartSvg(seriesArr) {
     const d = sorted.map((p, i) => `${i === 0 ? 'M' : 'L'} ${sx(p.t).toFixed(1)} ${sy(p.v).toFixed(1)}`).join(' ');
     return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="1.5"/>`;
   }).join('');
+  const refs = refLines.filter((r) => r.v >= minY && r.v <= maxY).map((r) =>
+    `<line x1="${padL}" y1="${sy(r.v).toFixed(1)}" x2="${w - padR}" y2="${sy(r.v).toFixed(1)}" stroke="${r.color}" stroke-width="1" stroke-dasharray="4 2"/>`
+    + `<text x="${w - padR - 1}" y="${(sy(r.v) - 2).toFixed(1)}" font-size="8" fill="${r.color}" text-anchor="end">${r.label}</text>`).join('');
 
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
     ${gridLines}
     ${axisLines}
     ${yLabels}
+    ${refs}
     ${paths}
     <text x="${padL}" y="${h - 3}" font-size="9" fill="#888">${fmtT(minX)}</text>
     <text x="${w - padR}" y="${h - 3}" font-size="9" fill="#888" text-anchor="end">${fmtT(maxX)}</text>
@@ -1631,12 +1638,29 @@ function buildHydrostationPopupHtml(title, records) {
     ${chart}${legend}</div>`;
 }
 
-function buildSingleSeriesPopupHtml(title, records, cfg) {
+// NWS flood categories for IFC river sensors (p.nws, elevation ft).
+const NWS_CATEGORIES = [
+  { key: 'action', label: 'Action', color: '#d4a017' },
+  { key: 'minor', label: 'Minor', color: '#ff8c00' },
+  { key: 'moderate', label: 'Moderate', color: '#e31a1c' },
+  { key: 'major', label: 'Major', color: '#8b008b' },
+];
+function nwsRefLines(nws) {
+  if (!nws) return [];
+  return NWS_CATEGORIES.filter((c) => Number.isFinite(nws[c.key])).map((c) => ({ v: nws[c.key], label: c.label, color: c.color }));
+}
+function nwsThresholdHtml(nws) {
+  const lines = nwsRefLines(nws);
+  if (!lines.length) return '';
+  return `<div class="sc-stats">NWS flood categories (elevation, ft): ${lines.map((l) => `${l.label} <b>${l.v.toFixed(1)}</b>`).join(' &nbsp;|&nbsp; ')}</div>`;
+}
+
+function buildSingleSeriesPopupHtml(title, records, cfg, nws) {
   const points = records
     .map((r) => ({ t: new Date(r.datetime).getTime(), v: parseFloat(r[cfg.field]) }))
     .filter((pt) => Number.isFinite(pt.t) && Number.isFinite(pt.v));
-  const chart = buildLineChartSvg([{ points, color: '#1f78b4' }]);
-  return `<div class="sensor-chart-popup">${title}<span class="sc-sub">${cfg.label} over the episode window</span>${chart}</div>`;
+  const chart = buildLineChartSvg([{ points, color: '#1f78b4' }], nwsRefLines(nws));
+  return `<div class="sensor-chart-popup">${title}${nwsThresholdHtml(nws)}<span class="sc-sub">${cfg.label} over the episode window</span>${chart}</div>`;
 }
 
 async function showSensorChartPopup(marker, epId, p) {
@@ -1649,13 +1673,13 @@ async function showSensorChartPopup(marker, epId, p) {
     const safeCode = String(p.code).replace(/[\\/]/g, '_');
     const csvText = files[`${folder}/${safeCode}.csv`];
     if (!csvText) {
-      marker.setPopupContent(`<div class="sensor-chart-popup">${title}<div class="sc-empty">No time-series data available for this sensor over this episode's window.</div></div>`);
+      marker.setPopupContent(`<div class="sensor-chart-popup">${title}${nwsThresholdHtml(p.nws)}<div class="sc-empty">No time-series data available for this sensor over this episode's window.</div></div>`);
       return;
     }
     const records = parseCsv(csvText);
     const html = p.type === 'ifc_hydrostation'
       ? buildHydrostationPopupHtml(title, records)
-      : buildSingleSeriesPopupHtml(title, records, SENSOR_CHART_FIELD[p.type]);
+      : buildSingleSeriesPopupHtml(title, records, SENSOR_CHART_FIELD[p.type], p.nws);
     marker.setPopupContent(html);
   } catch (err) {
     marker.setPopupContent(`<div class="sensor-chart-popup">${title}<div class="sc-error">Failed to load chart.</div></div>`);
