@@ -3,7 +3,7 @@ Bulk historical sensor data downloader.
 
 Pulls full water-year 2021-2025 (2020-10-01 through 2025-09-30) time series
 for every sensor in the three HUC08 sensor lookup tables:
-  - sensor_csv_huc08/ifis_stream_sensors_huc08.csv           (IFC river sensors)
+  - sensor_csv_huc08/hydroiowa_river_sensors_huc08.csv       (IFC river sensors)
   - sensor_csv_huc08/ifis_hydrostations_huc08.csv             (IFC hydrostations)
   - sensor_csv_huc08/usgs_stream_sensors_huc08_with_foreign_id1.csv (USGS sensors)
 
@@ -40,7 +40,7 @@ OUT_DIR    = CACHE_ROOT / 'sensor_data_wy2021_2025'
 LOG_DIR    = OUT_DIR / 'logs'
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-IFC_RIVER_FILE   = SENSOR_DIR / 'ifis_stream_sensors_huc08.csv'
+IFC_RIVER_FILE   = SENSOR_DIR / 'hydroiowa_river_sensors_huc08.csv'
 IFC_HYDRO_FILE   = SENSOR_DIR / 'ifis_hydrostations_huc08.csv'
 USGS_FILE        = SENSOR_DIR / 'usgs_stream_sensors_huc08_with_foreign_id1.csv'
 

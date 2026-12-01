@@ -20,7 +20,7 @@ DATA_DIR = BASE_DIR.parent / 'data'
 SENSOR_DIR = DATA_DIR / 'sensors' / 'huc08'
 
 FILES = [
-    SENSOR_DIR / 'ifis_stream_sensors_huc08.csv',
+    SENSOR_DIR / 'hydroiowa_river_sensors_huc08.csv',
     SENSOR_DIR / 'ifis_hydrostations_huc08.csv',
     SENSOR_DIR / 'usgs_stream_sensors_huc08_with_foreign_id1.csv',
 ]
